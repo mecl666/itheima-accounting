@@ -20,6 +20,7 @@
         <button class="nav-item" data-page="records"><span class="nav-ico">📋</span><span>流水</span></button>
         <button class="nav-item" data-page="stats"><span class="nav-ico">📊</span><span>统计</span></button>
         <button class="nav-item" data-page="category"><span class="nav-ico">🗂️</span><span>分类</span></button>
+        <button class="nav-item" data-page="snake"><span class="nav-ico">🐍</span><span>贪吃蛇</span></button>
       </nav>
       <div class="sidebar-foot">
         <div class="ver" id="version">加载中…</div>
@@ -96,6 +97,41 @@
         <div class="cat-list" id="cat-list"></div>
       </section>
 
+      <!-- ---------- 贪吃蛇小游戏 ---------- -->
+      <section class="page hidden" id="page-snake">
+        <div class="snake-wrap">
+          <div class="snake-head">
+            <div class="snake-score-group">
+              <div class="snake-score-item">
+                <span class="snake-score-label">当前得分</span>
+                <span class="snake-score-val" id="snake-score">0</span>
+              </div>
+              <div class="snake-score-item">
+                <span class="snake-score-label">最高分</span>
+                <span class="snake-score-val best" id="snake-best">0</span>
+              </div>
+            </div>
+            <button class="btn-ghost" id="snake-restart">重新开始</button>
+          </div>
+
+          <div class="snake-stage">
+            <canvas id="snake-canvas" width="480" height="480"></canvas>
+
+            <div class="snake-overlay" id="snake-overlay">
+              <div class="snake-overlay-title" id="snake-overlay-title">贪吃蛇</div>
+              <div class="snake-overlay-text" id="snake-overlay-text">
+                方向键 或 W A S D 控制移动<br />空格键 暂停 / 继续
+              </div>
+              <button class="btn-primary" id="snake-start">开始游戏</button>
+            </div>
+          </div>
+
+          <div class="snake-hint">
+            方向键 / W A S D 转向 &nbsp;·&nbsp; 空格 暂停 &nbsp;·&nbsp; 吃到食物得分，撞墙或咬到自己就结束
+          </div>
+        </div>
+      </section>
+
       <div class="error-box hidden" id="error-box"></div>
     </main>
   </div>
@@ -139,6 +175,8 @@
   <!-- 轻提示 -->
   <div class="toast hidden" id="toast"></div>
 
+  <!-- 贪吃蛇要在 renderer.js 之前加载：renderer.js 里会调用 SnakeGame -->
+  <script src="snake.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

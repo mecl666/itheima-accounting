@@ -8,7 +8,7 @@
 
 const $ = (id) => document.getElementById(id);
 
-const PAGE_TITLES = { home: '首页', records: '流水', stats: '统计', category: '分类管理' };
+const PAGE_TITLES = { home: '首页', records: '流水', stats: '统计', category: '分类管理', snake: '贪吃蛇' };
 
 const state = {
   categories: [],       // 两级分类树
@@ -492,6 +492,17 @@ function bindGlobalEvents() {
       document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.page').forEach((p) => p.classList.toggle('hidden', p.id !== 'page-' + page));
       $('page-title').textContent = PAGE_TITLES[page] || '';
+
+      // 贪吃蛇：首次进入时初始化，离开时停表
+      // 为什么要这样做：游戏用 setInterval 驱动，离开页面不停表会一直空转浪费 CPU
+      if (page === 'snake') {
+        if (!page._snakeReady) {
+          if (typeof SnakeGame !== 'undefined') SnakeGame.init();
+          page._snakeReady = true;
+        }
+      } else if (typeof SnakeGame !== 'undefined') {
+        SnakeGame.stop();
+      }
     });
   });
 
@@ -539,6 +550,16 @@ function bindGlobalEvents() {
 
   // 键盘快捷键
   document.addEventListener('keydown', (e) => {
+    // 游戏优先：在贪吃蛇页面上，方向键/空格应归游戏管
+    // 为什么放在最前面：否则方向键会被页面其他地方拦截，游戏收不到输入
+    const onSnakePage = !$('page-snake').classList.contains('hidden');
+    if (onSnakePage && typeof SnakeGame !== 'undefined') {
+      if (SnakeGame.handleKey(e)) {
+        e.preventDefault();
+        return;
+      }
+    }
+
     const modalOpen = !$('modal-mask').classList.contains('hidden');
 
     if (e.key === 'Escape' && modalOpen) {
@@ -551,8 +572,9 @@ function bindGlobalEvents() {
       saveExpense();
       return;
     }
-    // Ctrl+N 新增
+    // Ctrl+N 新增（游戏页面上不触发，避免玩游戏时误开弹窗）
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+      if (onSnakePage) return;
       e.preventDefault();
       openAddModal();
     }
