@@ -8,8 +8,9 @@ app/dist/
 # npm 下载的依赖包（456MB，npm install 可重新下载）
 app/node_modules/
 
-# 测试运行时生成的截图（每次跑测试会重新生成）
+# 测试运行时生成的截图（每次跑测试会重新生成，不需要进版本库）
 app/test/*.png
+app/test/shots/
 
 # 日志文件
 *.log
