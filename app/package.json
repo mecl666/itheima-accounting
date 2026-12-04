@@ -1,0 +1,58 @@
+{
+  "name": "heima-accounting",
+  "productName": "黑马记账",
+  "version": "1.0.0",
+  "private": true,
+  "description": "黑马记账 - 极简本地记账工具",
+  "author": "孟鑫硕",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/test-expense.js",
+    "build": "electron-builder --win --x64",
+    "build:dir": "electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.heima.accounting",
+    "productName": "黑马记账",
+    "copyright": "Copyright © 2026 孟鑫硕",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "黑马记账-${version}-安装包.${ext}",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "黑马记账",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052"
+    },
+    "compression": "maximum"
+  }
+}

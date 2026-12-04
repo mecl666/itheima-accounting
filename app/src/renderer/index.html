@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>黑马记账</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ========== 左侧导航 ========== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">黑</span>
+        <span class="brand-name">黑马记账</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="home"><span class="nav-ico">🏠</span><span>首页</span></button>
+        <button class="nav-item" data-page="records"><span class="nav-ico">📋</span><span>流水</span></button>
+        <button class="nav-item" data-page="stats"><span class="nav-ico">📊</span><span>统计</span></button>
+        <button class="nav-item" data-page="category"><span class="nav-ico">🗂️</span><span>分类</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="ver" id="version">加载中…</div>
+      </div>
+    </aside>
+
+    <!-- ========== 右侧内容 ========== -->
+    <main class="content">
+      <header class="topbar">
+        <h1 id="page-title">首页</h1>
+        <div class="topbar-actions">
+          <div class="month-switch">
+            <button class="icon-btn" id="prev-month" title="上个月">‹</button>
+            <span id="current-month">—</span>
+            <button class="icon-btn" id="next-month" title="下个月">›</button>
+          </div>
+          <button class="btn-primary" id="btn-add">＋ 记一笔</button>
+        </div>
+      </header>
+
+      <!-- ---------- 首页 ---------- -->
+      <section class="page" id="page-home">
+        <div class="hero">
+          <div class="hero-label">本月支出</div>
+          <div class="hero-amount" id="hero-amount">¥0.00</div>
+          <div class="hero-sub" id="hero-sub">还没有记账</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-title">本月笔数</div>
+            <div class="card-num"><span id="stat-count">0</span> <small>笔</small></div>
+            <div class="card-note" id="stat-avg">日均 ¥0.00</div>
+          </div>
+          <div class="card">
+            <div class="card-title">分类体系</div>
+            <div class="card-num"><span id="stat-roots">-</span> <small>大类</small></div>
+            <div class="card-note"><span id="stat-cats">-</span> 个小类</div>
+          </div>
+          <div class="card">
+            <div class="card-title">数据位置</div>
+            <div class="card-path" id="db-path">…</div>
+            <div class="card-note"><a href="#" id="link-folder" class="link">打开文件夹</a></div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span class="section-title">本月支出 Top 5 分类</span>
+        </div>
+        <div class="bar-list" id="home-bars"></div>
+      </section>
+
+      <!-- ---------- 流水 ---------- -->
+      <section class="page hidden" id="page-records">
+        <div class="record-list" id="record-list"></div>
+      </section>
+
+      <!-- ---------- 统计 ---------- -->
+      <section class="page hidden" id="page-stats">
+        <div class="stats-total card">
+          <div class="card-title">本期总支出</div>
+          <div class="card-num big"><span id="stats-total">¥0.00</span></div>
+          <div class="card-note" id="stats-count">共 0 笔</div>
+        </div>
+        <div class="section-head">
+          <span class="section-title">分类占比</span>
+          <button class="btn-ghost" id="btn-export">导出 CSV</button>
+        </div>
+        <div class="bar-list" id="stats-bars"></div>
+      </section>
+
+      <!-- ---------- 分类管理 ---------- -->
+      <section class="page hidden" id="page-category">
+        <div class="cat-list" id="cat-list"></div>
+      </section>
+
+      <div class="error-box hidden" id="error-box"></div>
+    </main>
+  </div>
+
+  <!-- ========== 记一笔弹窗 ========== -->
+  <div class="modal-mask hidden" id="modal-mask">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title">记一笔</h2>
+        <button class="icon-btn close" id="modal-close">✕</button>
+      </div>
+
+      <div class="amount-row">
+        <span class="currency">¥</span>
+        <input type="text" id="input-amount" class="amount-input"
+               inputmode="decimal" placeholder="0.00" autocomplete="off" />
+      </div>
+      <div class="hint" id="amount-hint"></div>
+
+      <div class="field-label">分类</div>
+      <div class="root-tabs" id="root-tabs"></div>
+      <div class="child-grid" id="child-grid"></div>
+
+      <div class="modal-foot">
+        <div class="field-inline">
+          <label>日期</label>
+          <input type="date" id="input-date" />
+        </div>
+        <input type="text" id="input-note" class="note-input" placeholder="备注（可不填）" maxlength="200" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost danger hidden" id="btn-delete">删除</button>
+        <div class="spacer"></div>
+        <button class="btn-ghost" id="btn-cancel">取消</button>
+        <button class="btn-primary" id="btn-save">保存 (Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

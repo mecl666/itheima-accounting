@@ -1,0 +1,24 @@
+# ===== 黑马记账 · git 排除规则 =====
+# 这里列的东西不会被 git 存档（因为它们要么能重新生成，要么太大）
+
+# 打包出来的安装包（116MB，随时能用源码重新打包）
+*.exe
+app/dist/
+
+# npm 下载的依赖包（456MB，npm install 可重新下载）
+app/node_modules/
+
+# 测试运行时生成的截图（每次跑测试会重新生成）
+app/test/*.png
+
+# 日志文件
+*.log
+
+# 系统/编辑器临时文件
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python 缓存（图标生成脚本可能产生）
+__pycache__/
+*.pyc
