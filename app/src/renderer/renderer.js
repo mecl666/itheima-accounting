@@ -484,6 +484,14 @@ async function deleteCurrent() {
 
 /* ============ 事件绑定 ============ */
 
+/**
+ * 贪吃蛇是否已经初始化过
+ * 为什么放在模块级而不是挂在 page 字符串上：
+ * page 是 dataset 取出的原始字符串，往上写属性会被静默丢弃，
+ * 标记永远为假，导致每次点导航都重新 init() → 当前局分数被清零。
+ */
+let snakeInitialized = false;
+
 function bindGlobalEvents() {
   // 左侧导航
   document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -493,12 +501,12 @@ function bindGlobalEvents() {
       document.querySelectorAll('.page').forEach((p) => p.classList.toggle('hidden', p.id !== 'page-' + page));
       $('page-title').textContent = PAGE_TITLES[page] || '';
 
-      // 贪吃蛇：首次进入时初始化，离开时停表
-      // 为什么要这样做：游戏用 setInterval 驱动，离开页面不停表会一直空转浪费 CPU
+      // 贪吃蛇：首次进入时初始化（只做一次，不能重复 init，否则当前局进度被重置）
+      // 离开页面时停表：游戏用 setInterval 驱动，不停表会一直空转浪费 CPU
       if (page === 'snake') {
-        if (!page._snakeReady) {
-          if (typeof SnakeGame !== 'undefined') SnakeGame.init();
-          page._snakeReady = true;
+        if (!snakeInitialized && typeof SnakeGame !== 'undefined') {
+          SnakeGame.init();
+          snakeInitialized = true;
         }
       } else if (typeof SnakeGame !== 'undefined') {
         SnakeGame.stop();
@@ -550,17 +558,22 @@ function bindGlobalEvents() {
 
   // 键盘快捷键
   document.addEventListener('keydown', (e) => {
-    // 游戏优先：在贪吃蛇页面上，方向键/空格应归游戏管
-    // 为什么放在最前面：否则方向键会被页面其他地方拦截，游戏收不到输入
+    const modalOpen = !$('modal-mask').classList.contains('hidden');
     const onSnakePage = !$('page-snake').classList.contains('hidden');
-    if (onSnakePage && typeof SnakeGame !== 'undefined') {
+
+    // 游戏优先，但两个前提下才让它接管键盘：
+    // 1. 记一笔弹窗没开着 —— 否则空格会被游戏吞掉，备注框里打不出空格
+    // 2. 焦点不在输入框里 —— 否则方向键无法在输入框内移动光标
+    const typingInField =
+      e.target instanceof HTMLElement &&
+      (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+
+    if (onSnakePage && !modalOpen && !typingInField && typeof SnakeGame !== 'undefined') {
       if (SnakeGame.handleKey(e)) {
         e.preventDefault();
         return;
       }
     }
-
-    const modalOpen = !$('modal-mask').classList.contains('hidden');
 
     if (e.key === 'Escape' && modalOpen) {
       closeModal();
@@ -572,9 +585,9 @@ function bindGlobalEvents() {
       saveExpense();
       return;
     }
-    // Ctrl+N 新增（游戏页面上不触发，避免玩游戏时误开弹窗）
+    // Ctrl+N 新增。不做页面判断：文档 §5.3 承诺快捷键全局可用，
+    // 为了游戏屏蔽它会破坏已文档化的行为，这里保持原样。
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
-      if (onSnakePage) return;
       e.preventDefault();
       openAddModal();
     }

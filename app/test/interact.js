@@ -120,12 +120,24 @@ app.whenReady().then(async () => {
   console.log('\n=== 5. 金额格式校验 ===');
   await js(`document.getElementById('btn-add').click()`);
   await sleep(400);
-  await js(`const a=document.getElementById('input-amount'); a.value='abc'; a.dispatchEvent(new Event('input'));`);
+  await js(`(() => {
+    const a = document.getElementById('input-amount');
+    a.value = 'abc';
+    a.dispatchEvent(new Event('input'));
+    return true;
+  })()`);
   await sleep(200);
   st = JSON.parse(await js(`JSON.stringify({hint: document.getElementById('amount-hint').textContent})`));
   check('非法金额有提示', st.hint.length > 0, st.hint);
 
-  await js(`const a=document.getElementById('input-amount'); a.value='12.345'; a.dispatchEvent(new Event('input'));`);
+  // 注意：executeJavaScript 按"表达式"求值，不能直接以 const 开头（那是语句，会报 Script failed to execute）
+  // 所以用 IIFE 包裹并 return，保证整体是一个表达式
+  await js(`(() => {
+    const a = document.getElementById('input-amount');
+    a.value = '12.345';
+    a.dispatchEvent(new Event('input'));
+    return true;
+  })()`);
   await sleep(200);
   st = JSON.parse(await js(`JSON.stringify({hint: document.getElementById('amount-hint').textContent})`));
   check('三位小数被拦', st.hint.includes('两位'), st.hint);
